@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["vitest/globals", "@testing-library/jest-dom", "node"],
+    "baseUrl": ".",
+    "paths": {
+      "@dailydrop/game-core": ["packages/game-core/src/index.ts"],
+      "@dailydrop/rarity-engine": ["packages/rarity-engine/src/index.ts"],
+      "@dailydrop/story-engine": ["packages/story-engine/src/index.ts"],
+      "@dailydrop/validation": ["packages/validation/src/index.ts"],
+      "@dailydrop/game-rare-crimes": ["packages/games/rare-crimes/src/index.ts"]
+    }
+  },
+  "include": ["apps/web/src", "packages/*/src", "packages/games/*/src", "vite.config.ts", "playwright.config.ts", "tests"]
+}
