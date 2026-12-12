@@ -18,7 +18,10 @@ describe("case content", () => {
   it("rotates one case per Eastern day", () => {
     expect(caseForDay("2026-12-11").id).toBe(CASES[0]!.id);
     expect(caseForDay("2026-12-12").id).toBe(CASES[1]!.id);
-    expect(caseForDay("2026-12-14").id).toBe(CASES[0]!.id);
+    expect(caseForDay("2026-12-14").id).toBe(CASES[3 % CASES.length]!.id);
+    // wraps around after the last case
+    const wrapDay = new Date(Date.UTC(2026, 11, 11 + CASES.length, 12)).toISOString().slice(0, 10);
+    expect(caseForDay(wrapDay).id).toBe(CASES[0]!.id);
   });
 });
 
@@ -64,5 +67,34 @@ describe("game flow", () => {
     const s = initialState(c);
     expect(reducer(c, s, { type: "submit", raw: "x", now: 0 })).toBe(s);
     expect(reducer(c, s, { type: "next", now: 0 })).toBe(s);
+  });
+});
+
+describe("case library", () => {
+  it("has unique case ids and titles", () => {
+    expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length);
+    expect(new Set(CASES.map((c) => c.title)).size).toBe(CASES.length);
+  });
+
+  it("covers launch week without repeats (Dec 11-20)", () => {
+    expect(CASES.length).toBeGreaterThanOrEqual(10);
+    const ids = Array.from({ length: 10 }, (_, i) => caseForDay(`2026-12-${String(11 + i).padStart(2, "0")}`).id);
+    expect(new Set(ids).size).toBe(10);
+  });
+
+  it("no baseline list holds a singular and plural of the same answer", () => {
+    for (const c of CASES) {
+      for (const p of c.prompts) {
+        const all = new Set([...p.baseline.common, ...p.baseline.uncommon, ...p.baseline.rare]);
+        for (const a of all) expect(all.has(a + "s") || all.has(a + "es"), `${c.id}: "${a}"`).toBe(false);
+      }
+    }
+  });
+
+  it("every story reads cleanly with sample answers", () => {
+    for (const c of CASES) {
+      const text = storyText(c, c.prompts.map((p) => ({ raw: p.baseline.common[0]!, canonical: p.baseline.common[0]!, outcome: "scored" as const, points: 10 })));
+      expect(text, c.id).not.toMatch(/\{|\}|\?\?\?|\ba an\b|\ban a\b/);
+    }
   });
 });
